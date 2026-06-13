@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOSS-INTERVIEW-AI — 資訊流 / INFO FLOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo+Black&family=Luckiest+Guy&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     BOSS-INTERVIEW-AI · 資訊流視覺
+     風格：美式 Pop Art × 復古連環漫畫 × 2.5D 動態圖形
+     ※ 架構為「推論版」(INFERRED)，依 repo 描述與典型
+        LINE Bot + LLM 流程推導，非真實原始碼
+     ============================================================ */
+
+  :root {
+    --ink: #14110f;
+    --paper: #fdf0d5;
+    --paper2: #fbe3b3;
+    --red: #ff2b4e;
+    --red-deep: #cc0033;
+    --yellow: #ffd400;
+    --blue: #1f6feb;
+    --blue-deep: #0b3d91;
+    --cyan: #16c5e0;
+    --pink: #ff2e88;
+    --green: #2ecc71;
+    --orange: #ff8a00;
+    --halftone: rgba(20,17,15,.16);
+    --panel-shadow: 10px 10px 0 var(--ink);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Noto Sans TC", "Bangers", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(var(--halftone) 1.6px, transparent 1.7px),
+      radial-gradient(var(--halftone) 1.6px, transparent 1.7px);
+    background-size: 22px 22px, 22px 22px;
+    background-position: 0 0, 11px 11px;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  .comic-font { font-family: "Bangers", "Noto Sans TC", cursive; letter-spacing: 1px; }
+  .pow-font   { font-family: "Luckiest Guy", "Bangers", cursive; }
+  .black-font { font-family: "Archivo Black", "Noto Sans TC", sans-serif; }
+
+  /* ---------- 漫畫格通用外觀 ---------- */
+  .panel {
+    border: 5px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--panel-shadow);
+    background: #fff;
+    position: relative;
+  }
+
+  /* ============================================================
+     HERO / 標題分鏡
+     ============================================================ */
+  header.hero {
+    position: relative;
+    padding: 56px 20px 40px;
+    text-align: center;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--yellow) 0 28px,
+        #ffe34d 28px 56px
+      );
+    border-bottom: 8px solid var(--ink);
+  }
+  /* 放射狀爆炸線 (pop art sunburst) */
+  header.hero::before {
+    content: "";
+    position: absolute;
+    inset: -40% -10%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255,43,78,.0) 0deg 7deg,
+      rgba(255,43,78,.18) 7deg 14deg
+    );
+    z-index: 0;
+    animation: spin 60s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-inner { position: relative; z-index: 2; }
+
+  .kicker {
+    display: inline-block;
+    background: var(--blue);
+    color: #fff;
+    border: 4px solid var(--ink);
+    padding: 6px 18px;
+    transform: rotate(-3deg);
+    box-shadow: 5px 5px 0 var(--ink);
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+    font-size: clamp(13px, 2.4vw, 18px);
+  }
+
+  h1.title {
+    font-family: "Bangers", "Noto Sans TC", cursive;
+    font-size: clamp(44px, 11vw, 128px);
+    line-height: .92;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-shadow:
+      3px 3px 0 #fff,
+      6px 6px 0 var(--ink),
+      -1px -1px 0 var(--ink),
+       1px -1px 0 var(--ink),
+      -1px  1px 0 var(--ink);
+    margin: 4px 0;
+    transform: rotate(-1.5deg);
+  }
+  h1.title .ai {
+    color: var(--blue);
+    -webkit-text-stroke: 2px var(--ink);
+  }
+
+  .subtitle {
+    font-size: clamp(16px, 3.4vw, 30px);
+    font-weight: 900;
+    margin-top: 14px;
+    display: inline-block;
+    background: var(--ink);
+    color: var(--yellow);
+    padding: 6px 20px;
+    transform: rotate(1deg);
+  }
+
+  .repo-desc {
+    margin: 22px auto 0;
+    max-width: 640px;
+    background: #fff;
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: clamp(13px, 2.6vw, 17px);
+    transform: rotate(-.6deg);
+  }
+  .repo-desc code { background: var(--yellow); padding: 1px 7px; border:2px solid var(--ink); border-radius:4px; font-weight:900; }
+
+  /* 推論版印章 */
+  .stamp {
+    position: absolute;
+    top: 18px;
+    right: clamp(8px, 4vw, 60px);
+    z-index: 5;
+    border: 5px double var(--red-deep);
+    color: var(--red-deep);
+    font-family: "Archivo Black", sans-serif;
+    font-size: clamp(11px, 2.2vw, 16px);
+    padding: 8px 14px;
+    transform: rotate(11deg);
+    background: rgba(255,255,255,.55);
+    border-radius: 8px;
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    box-shadow: 0 0 0 2px rgba(204,0,51,.25) inset;
+    text-transform: uppercase;
+  }
+  .stamp small { display:block; font-size:.6em; letter-spacing:.5px; }
+
+  /* ============================================================
+     控制列 (play / reset 動畫)
+     ============================================================ */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: var(--ink);
+    border-bottom: 5px solid var(--red);
+  }
+  .btn {
+    font-family: "Bangers", "Noto Sans TC", cursive;
+    letter-spacing: 1.5px;
+    font-size: 18px;
+    cursor: pointer;
+    border: 4px solid var(--ink);
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 8px 20px;
+    box-shadow: 4px 4px 0 #000, 4px 4px 0 2px var(--red) ;
+    transition: transform .08s ease, box-shadow .08s ease, background .2s;
+    user-select: none;
+  }
+  .btn:hover { background: var(--red); color:#fff; }
+  .btn:active { transform: translate(4px,4px); box-shadow: 0 0 0 var(--ink); }
+  .btn.on { background: var(--green); color:#fff; }
+  .controls .hint { color:#fff; font-size:13px; opacity:.8; }
+
+  /* ============================================================
+     流程舞台 (2.5D)
+     ============================================================ */
+  .stage {
+    perspective: 1600px;
+    padding: 50px clamp(12px, 5vw, 80px) 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* 每一個流程節點 = 一格漫畫 */
+  .node {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    transform-style: preserve-3d;
+    opacity: 0;
+    transform: translateY(60px) rotateX(18deg) scale(.92);
+    transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .node.in { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
+  .node:nth-child(odd)  { flex-direction: row; }
+  .node:nth-child(even) { flex-direction: row-reverse; }
+
+  /* 編號圓章 */
+  .badge {
+    flex: 0 0 auto;
+    width: clamp(54px, 11vw, 84px);
+    height: clamp(54px, 11vw, 84px);
+    align-self: center;
+    border-radius: 50%;
+    border: 5px solid var(--ink);
+    background: var(--red);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: "Luckiest Guy", cursive;
+    font-size: clamp(24px, 6vw, 40px);
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+    z-index: 3;
+    transform: translateZ(40px);
+  }
+  .badge::after {
+    content: "";
+    position: absolute; inset: 6px;
+    border-radius: 50%;
+    background:
+      radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.5px) 0 0/8px 8px;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  /* 主卡片 (2.5D 抬升) */
+  .card {
+    flex: 1 1 auto;
+    border: 5px solid var(--ink);
+    border-radius: 10px;
+    background: #fff;
+    padding: 18px 20px;
+    box-shadow: 12px 12px 0 rgba(20,17,15,.9);
+    position: relative;
+    transform: translateZ(20px);
+    transition: transform .25s ease, box-shadow .25s ease;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateZ(60px) translateY(-4px) rotate(-.4deg);
+    box-shadow: 18px 22px 0 rgba(20,17,15,.85);
+  }
+  /* 半色調角落 */
+  .card::before {
+    content:"";
+    position:absolute; right:-30px; bottom:-30px;
+    width:160px; height:160px;
+    background: radial-gradient(currentColor 2px, transparent 2.4px) 0 0/12px 12px;
+    color: var(--accent, var(--blue));
+    opacity:.22;
+    pointer-events:none;
+  }
+
+  .card .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .card .icon {
+    font-size: clamp(28px, 7vw, 44px);
+    filter: drop-shadow(2px 2px 0 var(--ink));
+    line-height:1;
+  }
+  .card h3 {
+    font-family:"Bangers","Noto Sans TC",cursive;
+    font-size: clamp(20px, 4.6vw, 30px);
+    letter-spacing:1px;
+    color: var(--accent, var(--blue-deep));
+    -webkit-text-stroke:.4px var(--ink);
+  }
+  .card h3 small { display:block; font-family:"Noto Sans TC"; font-weight:900; font-size:.5em; color:var(--ink); letter-spacing:1px; opacity:.7; -webkit-text-stroke:0; }
+  .card p { margin-top:10px; font-weight:600; font-size: clamp(13px,2.8vw,16px); }
+
+  .tag {
+    display:inline-block; margin-top:12px;
+    font-family:"Archivo Black", sans-serif;
+    font-size: clamp(10px, 2.2vw, 13px);
+    letter-spacing:1px;
+    background: var(--accent, var(--blue));
+    color:#fff;
+    border:3px solid var(--ink);
+    border-radius:30px;
+    padding:4px 14px;
+    box-shadow:3px 3px 0 var(--ink);
+    text-transform:uppercase;
+  }
+
+  /* 對話泡泡 (資料內容) */
+  .bubble {
+    position:absolute;
+    top:-14px;
+    max-width: 230px;
+    background: var(--yellow);
+    border:4px solid var(--ink);
+    border-radius:18px;
+    padding:8px 13px;
+    font-weight:800;
+    font-size: clamp(11px, 2.4vw, 14px);
+    box-shadow:4px 4px 0 var(--ink);
+    z-index:4;
+    transform: translateZ(70px) rotate(-2deg);
+  }
+  .node:nth-child(odd)  .bubble { right: 8px; }
+  .node:nth-child(even) .bubble { left: 8px; }
+  .bubble::after {
+    content:"";
+    position:absolute; bottom:-16px; left:24px;
+    border:8px solid transparent;
+    border-top-color: var(--ink);
+  }
+  .bubble .lbl { display:block; font-family:"Archivo Black"; font-size:.72em; color:var(--red-deep); letter-spacing:1px; }
+
+  /* ---------- 連接器 + 動畫資料封包 ---------- */
+  .connector {
+    height: 70px;
+    position: relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:1;
+  }
+  .connector .line {
+    position:absolute;
+    top:0; bottom:0;
+    width:10px;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        var(--ink) 0 12px,
+        transparent 12px 22px
+      );
+  }
+  /* 動態流動的能量光帶 */
+  .connector .pulse {
+    position:absolute;
+    top:0;
+    width:16px;
+    height:34px;
+    border-radius:8px;
+    background: linear-gradient(var(--cyan), var(--blue));
+    border:3px solid var(--ink);
+    box-shadow:0 0 12px var(--cyan);
+    animation: drop 1.8s linear infinite;
+  }
+  body.paused .connector .pulse { animation-play-state: paused; }
+  @keyframes drop {
+    0%   { transform: translateY(-30px) scale(.7); opacity:0; }
+    15%  { opacity:1; }
+    85%  { opacity:1; }
+    100% { transform: translateY(74px) scale(1.1); opacity:0; }
+  }
+  .connector .bolt {
+    position:relative; z-index:2;
+    font-family:"Luckiest Guy",cursive;
+    color:var(--red);
+    font-size:26px;
+    -webkit-text-stroke:1.5px var(--ink);
+    transform: rotate(8deg);
+    animation: zap 1.8s ease-in-out infinite;
+  }
+  body.paused .connector .bolt { animation:none; }
+  @keyframes zap { 0%,100%{ transform:rotate(8deg) scale(1);} 50%{ transform:rotate(-6deg) scale(1.25);} }
+
+  /* 迴圈回箭頭 (最後一格 → 老闆) */
+  .loopback {
+    margin: 30px auto 0;
+    max-width: 760px;
+    border:4px dashed var(--ink);
+    border-radius:40px;
+    padding:14px 22px;
+    text-align:center;
+    background: repeating-linear-gradient(45deg, #fff 0 14px, var(--paper2) 14px 28px);
+    font-family:"Bangers","Noto Sans TC",cursive;
+    font-size: clamp(16px, 3.6vw, 24px);
+    letter-spacing:1px;
+    color: var(--red-deep);
+    box-shadow:6px 6px 0 var(--ink);
+    transform: rotate(-.4deg);
+  }
+  .loopback .pow {
+    font-family:"Luckiest Guy",cursive;
+    color: var(--blue);
+    -webkit-text-stroke:1.5px var(--ink);
+  }
+
+  /* ============================================================
+     圖例 / Legend
+     ============================================================ */
+  .legend {
+    max-width: 1000px;
+    margin: 10px auto 70px;
+    padding: 0 16px;
+  }
+  .legend h2 {
+    font-family:"Bangers","Noto Sans TC",cursive;
+    text-align:center;
+    font-size: clamp(28px,6vw,52px);
+    color:var(--blue-deep);
+    text-shadow:2px 2px 0 var(--yellow), 4px 4px 0 var(--ink);
+    margin-bottom: 26px;
+    transform: rotate(-1deg);
+  }
+  .legend-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px,1fr));
+    gap:18px;
+  }
+  .leg-card {
+    border:4px solid var(--ink);
+    border-radius:8px;
+    padding:14px;
+    background:#fff;
+    box-shadow:6px 6px 0 var(--ink);
+    font-weight:700;
+  }
+  .leg-card .chip { display:inline-block; width:20px; height:20px; border:3px solid var(--ink); border-radius:5px; vertical-align:middle; margin-right:8px; }
+  .leg-card b { font-family:"Bangers","Noto Sans TC"; letter-spacing:1px; font-size:18px; }
+
+  /* ============================================================
+     Footer
+     ============================================================ */
+  footer {
+    background: var(--ink);
+    color: var(--paper);
+    text-align:center;
+    padding: 30px 20px 50px;
+    border-top: 8px solid var(--red);
+  }
+  footer .big {
+    font-family:"Bangers","Noto Sans TC",cursive;
+    font-size: clamp(24px,5vw,40px);
+    color: var(--yellow);
+    letter-spacing:2px;
+  }
+  footer p { margin-top:10px; font-size:13px; opacity:.8; max-width:680px; margin-inline:auto; }
+  footer code { background:#333; padding:2px 8px; border-radius:4px; color:var(--cyan); }
+
+  @media (max-width: 560px) {
+    .node, .node:nth-child(odd), .node:nth-child(even) { flex-direction: column; align-items:center; text-align:center; }
+    .bubble { position:static; transform:none; margin-bottom:10px; max-width:100%; }
+    .bubble::after { display:none; }
+    .card { width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .node { opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stamp pow-font">INFERRED<small>推論架構 · 非真實碼</small></div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="kicker">jihsin / boss-interview-ai</span>
+      <h1 class="title">BOSS<br>INTERVIEW <span class="ai">AI</span></h1>
+      <div class="subtitle">資 訊 流 · INFORMATION FLOW</div>
+      <div class="repo-desc">
+        🤖 <b>LINE Bot</b>，主動<b>訪談老闆</b>、把口述內容<b>擷取成可用的商業知識</b>。<br>
+        技術棧推論：<code>TypeScript</code> · <code>LINE Messaging API</code> · <code>LLM</code> · <code>DB</code>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 控制列 ============ -->
+  <div class="controls">
+    <button class="btn on" id="playBtn">⏸ 暫停動畫</button>
+    <button class="btn" id="revealBtn">✨ 重播進場</button>
+    <span class="hint">捲動以逐格揭示 · 滑鼠移到卡片看 2.5D 抬升</span>
+  </div>
+
+  <!-- ============ 流程舞台 ============ -->
+  <main class="stage">
+    <div class="flow" id="flow">
+
+      <!-- 1 老闆 -->
+      <div class="node" style="--accent:var(--red)">
+        <div class="badge">1</div>
+        <div class="card">
+          <div class="bubble"><span class="lbl">語音／文字</span>「我們的獨門 know-how 是…」</div>
+          <div class="row"><span class="icon">🧑‍💼</span>
+            <h3>老闆 BOSS<small>受訪者 · END USER</small></h3></div>
+          <p>在 LINE 上用語音或文字回答 Bot 的訪談問題，把腦中的經營經驗講出來。</p>
+          <span class="tag">LINE APP</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:0s"></div><span class="bolt">▼</span></div>
+
+      <!-- 2 LINE Platform -->
+      <div class="node" style="--accent:var(--green)">
+        <div class="badge" style="background:var(--green)">2</div>
+        <div class="card">
+          <div class="bubble" style="background:#caffd6"><span class="lbl">Webhook Event</span>{ type:"message", text:… }</div>
+          <div class="row"><span class="icon">🟩</span>
+            <h3>LINE Platform<small>MESSAGING API</small></h3></div>
+          <p>LINE 伺服器把使用者訊息封裝成 webhook 事件，POST 給我們的後端。</p>
+          <span class="tag" style="--accent:var(--green)">WEBHOOK PUSH</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:.2s;background:linear-gradient(var(--green),#0a8)"></div><span class="bolt">▼</span></div>
+
+      <!-- 3 Webhook Gateway -->
+      <div class="node" style="--accent:var(--blue)">
+        <div class="badge" style="background:var(--blue)">3</div>
+        <div class="card">
+          <div class="bubble" style="background:#cfe3ff"><span class="lbl">驗章</span>X-Line-Signature ✅</div>
+          <div class="row"><span class="icon">🛡️</span>
+            <h3>Webhook Gateway<small>TYPESCRIPT · /webhook</small></h3></div>
+          <p>驗證 <b>X-Line-Signature</b> 確保來源可信，解析事件並丟進對話流程。</p>
+          <span class="tag" style="--accent:var(--blue)">NODE / EXPRESS</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:.4s"></div><span class="bolt">▼</span></div>
+
+      <!-- 4 Orchestrator -->
+      <div class="node" style="--accent:var(--orange)">
+        <div class="badge" style="background:var(--orange)">4</div>
+        <div class="card">
+          <div class="bubble" style="background:#ffe1bf"><span class="lbl">Session State</span>進度 3/12 · 主題：定價</div>
+          <div class="row"><span class="icon">🎛️</span>
+            <h3>Conversation Orchestrator<small>對話編排 · STATE</small></h3></div>
+          <p>記住「訪談進行到哪」，管理每位老闆的對話狀態與上下文，決定下一步。</p>
+          <span class="tag" style="--accent:var(--orange)">STATE MACHINE</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:.6s;background:linear-gradient(var(--orange),#c60)"></div><span class="bolt">▼</span></div>
+
+      <!-- 5 Interview Engine -->
+      <div class="node" style="--accent:var(--pink)">
+        <div class="badge" style="background:var(--pink)">5</div>
+        <div class="card">
+          <div class="bubble" style="background:#ffd6ea"><span class="lbl">下一題</span>「這個決策當時怎麼想？」</div>
+          <div class="row"><span class="icon">🎤</span>
+            <h3>Interview Engine<small>訪談引擎 · QUESTIONS</small></h3></div>
+          <p>結合題庫與自適應追問策略，挑出最能挖出價值的下一個問題。</p>
+          <span class="tag" style="--accent:var(--pink)">QUESTION BANK</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:.8s;background:linear-gradient(var(--pink),#b0145c)"></div><span class="bolt">▼</span></div>
+
+      <!-- 6 LLM Core -->
+      <div class="node" style="--accent:var(--blue-deep)">
+        <div class="badge" style="background:var(--blue-deep)">6</div>
+        <div class="card">
+          <div class="bubble" style="background:#d7e6ff"><span class="lbl">Prompt → Completion</span>追問 / 摘要 / 抽取</div>
+          <div class="row"><span class="icon">🧠</span>
+            <h3>AI / LLM Core<small>生成式核心</small></h3></div>
+          <p>呼叫大型語言模型：生成自然的追問、摘要回答、辨識關鍵商業概念。</p>
+          <span class="tag" style="--accent:var(--blue-deep)">LLM · GEMINI</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:1s"></div><span class="bolt">▼</span></div>
+
+      <!-- 7 Knowledge Extractor -->
+      <div class="node" style="--accent:var(--cyan)">
+        <div class="badge" style="background:var(--cyan)">7</div>
+        <div class="card">
+          <div class="bubble" style="background:#cdf6fd"><span class="lbl">結構化</span>{ topic, insight, entities }</div>
+          <div class="row"><span class="icon">⚗️</span>
+            <h3>Knowledge Extractor<small>知識萃取</small></h3></div>
+          <p>把零散口述整理成結構化的商業知識條目：主題、洞見、關鍵實體與標籤。</p>
+          <span class="tag" style="--accent:var(--cyan)">NLP / PARSING</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:1.2s;background:linear-gradient(var(--cyan),var(--blue))"></div><span class="bolt">▼</span></div>
+
+      <!-- 8 Data Store -->
+      <div class="node" style="--accent:var(--ink)">
+        <div class="badge" style="background:var(--ink)">8</div>
+        <div class="card">
+          <div class="bubble" style="background:#e3e3e3"><span class="lbl">Persist</span>知識庫 · 逐字稿 · 狀態</div>
+          <div class="row"><span class="icon">🗄️</span>
+            <h3>Data Store<small>資料儲存</small></h3></div>
+          <p>持久化知識庫、訪談逐字稿與對話狀態，供日後查詢、彙整與再利用。</p>
+          <span class="tag" style="--accent:var(--ink)">DATABASE</span>
+        </div>
+      </div>
+      <div class="connector"><div class="line"></div><div class="pulse" style="animation-delay:1.4s;background:linear-gradient(#555,#111)"></div><span class="bolt">▼</span></div>
+
+      <!-- 9 Reply Composer -->
+      <div class="node" style="--accent:var(--red-deep)">
+        <div class="badge" style="background:var(--red-deep)">9</div>
+        <div class="card">
+          <div class="bubble"><span class="lbl">Reply Message</span>Flex / 文字 → push</div>
+          <div class="row"><span class="icon">💬</span>
+            <h3>Reply Composer<small>回覆組裝</small></h3></div>
+          <p>把下一題或回饋組成 LINE Flex／文字訊息，透過 Reply API 推回給老闆。</p>
+          <span class="tag" style="--accent:var(--red-deep)">REPLY API</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 迴圈回老闆 -->
+    <div class="loopback">
+      🔁 回覆送回 <span class="pow">老闆</span> → 新的回答再次觸發整條流程 <span class="pow">LOOP!</span>
+    </div>
+  </main>
+
+  <!-- ============ 圖例 ============ -->
+  <section class="legend">
+    <h2>圖例 LEGEND</h2>
+    <div class="legend-grid">
+      <div class="leg-card"><span class="chip" style="background:var(--red)"></span><b>外部角色</b><br>真人老闆 / LINE 客戶端</div>
+      <div class="leg-card"><span class="chip" style="background:var(--green)"></span><b>LINE 平台</b><br>Messaging API · Webhook</div>
+      <div class="leg-card"><span class="chip" style="background:var(--blue)"></span><b>後端服務</b><br>TypeScript 應用邏輯</div>
+      <div class="leg-card"><span class="chip" style="background:var(--blue-deep)"></span><b>AI 核心</b><br>LLM 生成與理解</div>
+      <div class="leg-card"><span class="chip" style="background:var(--cyan)"></span><b>資料處理</b><br>萃取 / 結構化</div>
+      <div class="leg-card"><span class="chip" style="background:var(--ink)"></span><b>儲存層</b><br>知識庫 / 逐字稿</div>
+    </div>
+  </section>
+
+  <!-- ============ Footer ============ -->
+  <footer>
+    <div class="big">⚡ END OF FLOW ⚡</div>
+    <p>
+      ※ 本圖為 <b>推論版 (INFERRED)</b>：依 <code>jihsin/boss-interview-ai</code> 的 repo 描述
+      （“LINE Bot for interviewing bosses and extracting business knowledge”, TypeScript）
+      與典型 LINE Bot + LLM 架構推導而成，<b>未讀取真實原始碼</b>。
+      待開放 repo 存取後即可校正各節點名稱、實際服務切分與資料模型。
+    </p>
+  </footer>
+
+<script>
+  // ---- 進場揭示 (IntersectionObserver) ----
+  const nodes = Array.from(document.querySelectorAll('.node'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.25 });
+  nodes.forEach(n => io.observe(n));
+
+  // ---- 重播進場 ----
+  document.getElementById('revealBtn').addEventListener('click', () => {
+    nodes.forEach((n, i) => {
+      n.classList.remove('in');
+      setTimeout(() => n.classList.add('in'), 120 * i + 60);
+    });
+    document.querySelector('.flow').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  // ---- 播放 / 暫停資料流動畫 ----
+  const playBtn = document.getElementById('playBtn');
+  let playing = true;
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    document.body.classList.toggle('paused', !playing);
+    playBtn.textContent = playing ? '⏸ 暫停動畫' : '▶ 播放動畫';
+    playBtn.classList.toggle('on', playing);
+  });
+
+  // ---- 滑鼠視差：讓整個舞台依游標微傾 (2.5D) ----
+  const stage = document.querySelector('.stage');
+  let raf = null;
+  window.addEventListener('mousemove', (ev) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      const rx = ((ev.clientY - cy) / cy) * -3;
+      const ry = ((ev.clientX - cx) / cx) * 3;
+      stage.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      raf = null;
+    });
+  }, { passive: true });
+</script>
+</body>
+</html>
